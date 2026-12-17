@@ -1,5 +1,5 @@
 /* Analytic X: kod penjejak (bawah 2 KB). Pasang dalam app:
-   <script defer src="https://analytic-x.netlify.app/t.js" data-app="id-app"></script>
+   <script defer src="https://ekwanbiz.github.io/analyticx/t.js" data-app="id-app"></script>
    Hanya simpan: halaman, sumber, jenis peranti, nombor rawak pelawat. Tiada nama/emel/IP. */
 (function () {
   var s = document.currentScript
