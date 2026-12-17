@@ -99,9 +99,10 @@ a { color: var(--brand); text-decoration: none; }
 .split { display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px; margin-bottom: 6px; }
 
 /* Tab bawah */
-.tabbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom)); width: min(452px, calc(100% - 28px)); height: 64px; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; background: #fff; border-radius: 26px; box-shadow: 0 8px 24px rgba(20, 26, 58, 0.12); z-index: 10; }
-.tab { height: 64px; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 500; color: #3A4160; }
-.tab[aria-current='page'] { justify-self: center; width: 76px; height: 76px; margin-top: -26px; border-radius: 50%; background: var(--brand-grad); box-shadow: 0 8px 18px rgba(76, 69, 214, 0.4); border: 4px solid var(--bg); color: #fff; font-weight: 600; }
+.tabbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom)); width: min(452px, calc(100% - 28px)); height: 64px; padding: 6px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; align-items: stretch; background: rgba(255, 255, 255, 0.72); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 26px; box-shadow: 0 8px 24px rgba(20, 26, 58, 0.12); z-index: 10; }
+.tab { height: auto; border: 0; border-radius: 20px; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 500; color: #6B7190; transition: background 200ms ease, color 200ms ease, box-shadow 200ms ease; }
+.tab[aria-current='page'] { background: linear-gradient(180deg, rgba(110, 102, 240, 0.16), rgba(110, 102, 240, 0.08)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(110, 102, 240, 0.14); color: #4038C8; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .tab { transition: none; } }
 
 /* Utama */
 .hero { background: #252B36; color: #fff; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
