@@ -39,7 +39,10 @@
   }
   var first = source() || 'Terus', last = ''
   function send() {
-    var path = (location.pathname + (location.hash.indexOf('#/') === 0 ? location.hash.slice(1) : '')).slice(0, 300) || '/'
+    // Hanya segmen pertama hash (cth. #/nota), supaya kod kuiz/link kongsi tidak dihantar
+    var p = location.pathname.replace(/index\.html$/, '')
+    var seg = (location.hash.match(/^#\/([a-z0-9-]+)/i) || [])[1]
+    var path = (p + (seg ? (p.slice(-1) === '/' ? '' : '/') + seg : '')).slice(0, 300) || '/'
     if (path === last) return
     last = path
     var body = JSON.stringify({ app_id: app, path: path, source: first, device: device(), visitor: visitor() })
