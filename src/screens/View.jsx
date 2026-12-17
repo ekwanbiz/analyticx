@@ -1,4 +1,6 @@
-import { fmt, changeText, dateShort } from '../format.js'
+import { useState } from 'react'
+import { fmt, changeText, dateShort, dateLong, monthLabel } from '../format.js'
+import { monthDays, startOfDay } from '../stats.js'
 import { Icon } from '../components/Icons.jsx'
 import AppLogo from '../components/AppLogo.jsx'
 import Sparkline from '../components/Sparkline.jsx'
@@ -7,9 +9,11 @@ const PERIODS = [['today', 'Hari ini'], ['7', '7 hari'], ['30', '30 hari']]
 const SRC_COLORS = ['#5B4FE0', '#4C8DF6', '#2FB79A', '#F5B544', '#C9C6F2']
 const DEV_COLORS = ['#6E66F0', '#3A4160', '#C9CCDA']
 
-export default function View({ apps, stats, period, setPeriod, selected, setSelected, onRefresh, onAdd }) {
+export default function View({ apps, stats, views, now, period, setPeriod, selected, setSelected, onRefresh, onAdd }) {
   const app = apps.find((a) => a.id === selected) || apps[0]
   const s = app ? stats[app.id] : null
+  const [cal, setCal] = useState(false)
+  const picked = String(period).startsWith('d:')
 
   return (
     <main className="shell">
@@ -22,11 +26,23 @@ export default function View({ apps, stats, period, setPeriod, selected, setSele
         <button className="icon-btn" aria-label="Muat semula data" onClick={onRefresh}><Icon name="refresh" /></button>
       </header>
 
-      <div className="seg" role="group" aria-label="Tempoh">
+      <div className="seg seg4" role="group" aria-label="Tempoh">
         {PERIODS.map(([id, label]) => (
-          <button key={id} aria-pressed={period === id} onClick={() => setPeriod(id)}>{label}</button>
+          <button key={id} aria-pressed={period === id} onClick={() => { setPeriod(id); setCal(false) }}>{label}</button>
         ))}
+        <button aria-pressed={picked || cal} aria-label="Pilih tarikh" onClick={() => setCal(!cal)}><Icon name="cal" size={20} /></button>
       </div>
+
+      {cal && app && (
+        <Calendar views={views[app.id] || []} now={now} picked={picked ? Number(period.slice(2)) : null}
+          onPick={(ts) => { setPeriod(`d:${ts}`); setCal(false) }} />
+      )}
+      {picked && (
+        <div className="picked">
+          <Icon name="cal" size={16} /><span>Data untuk <b>{dateLong(Number(period.slice(2)))}</b></span>
+          <button className="icon-btn sm" aria-label="Kembali ke 7 hari" onClick={() => setPeriod('7')}><Icon name="x" size={16} /></button>
+        </div>
+      )}
 
       <section className="tiles" aria-label="Semua app">
         {apps.map((a) => {
@@ -139,6 +155,51 @@ function Detail({ app, s }) {
           </div>
         </div>
       </div>
+    </section>
+  )
+}
+
+const HARI_K = ['Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd']
+
+// Kalendar sebulan: warna lebih gelap = lebih ramai pelawat. Tekan tarikh untuk lihat hari itu.
+function Calendar({ views, now, picked, onPick }) {
+  const base = new Date(picked ?? now)
+  const [ym, setYm] = useState({ y: base.getFullYear(), m: base.getMonth() })
+  const days = monthDays(views, ym.y, ym.m)
+  const max = Math.max(1, ...days.map((d) => d.visitors))
+  const lead = (new Date(ym.y, ym.m, 1).getDay() + 6) % 7 // Isnin dahulu
+  const today = startOfDay(now)
+  const oldest = today - 89 * 86400000
+  const nowD = new Date(now)
+  const atNow = ym.y === nowD.getFullYear() && ym.m === nowD.getMonth()
+  const atOld = new Date(ym.y, ym.m, 1).getTime() <= oldest
+  const move = (k) => setYm(({ y, m }) => { const d = new Date(y, m + k, 1); return { y: d.getFullYear(), m: d.getMonth() } })
+
+  return (
+    <section className="card cal" aria-label="Kalendar">
+      <div className="cal-head">
+        <button className="icon-btn sm" aria-label="Bulan sebelum" disabled={atOld} onClick={() => move(-1)}><Icon name="chevL" size={18} /></button>
+        <h3>{monthLabel(ym.y, ym.m)}</h3>
+        <button className="icon-btn sm" aria-label="Bulan seterusnya" disabled={atNow} onClick={() => move(1)}><Icon name="chev" size={18} /></button>
+      </div>
+      <div className="cal-grid">
+        {HARI_K.map((h) => <span key={h} className="cal-dow">{h}</span>)}
+        {Array.from({ length: lead }, (_, i) => <span key={'e' + i} />)}
+        {days.map((d) => {
+          const off = d.day > today || d.day < oldest
+          const a = d.visitors ? 0.15 + 0.75 * (d.visitors / max) : 0
+          return (
+            <button key={d.day} className="cal-day" disabled={off} aria-pressed={picked === d.day}
+              aria-label={`${dateLong(d.day)}: ${d.visitors} pelawat`} onClick={() => onPick(d.day)}
+              style={{ background: a ? `rgba(76,69,214,${a})` : undefined, color: a > 0.5 ? '#fff' : undefined }}>
+              <span>{d.date}</span>
+              {d.visitors > 0 && <small className="num">{fmt(d.visitors)}</small>}
+              {d.day === today && <i className="cal-dot" />}
+            </button>
+          )
+        })}
+      </div>
+      <p className="cal-note">Warna lebih gelap = lebih ramai pelawat. Data 90 hari terakhir.</p>
     </section>
   )
 }

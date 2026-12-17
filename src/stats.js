@@ -11,7 +11,12 @@ export function startOfDay(ts) {
 }
 
 // Julat masa untuk tempoh dipilih, dan julat sebelumnya (untuk banding naik/turun).
+// period: 'today' | '7' | '30' | 'd:<ts>' (satu hari dipilih dari kalendar)
 export function periodRange(period, now = Date.now()) {
+  if (String(period).startsWith('d:')) {
+    const from = startOfDay(Number(period.slice(2)))
+    return { from, to: Math.min(from + DAY, now), prevFrom: from - DAY, prevTo: from, days: 1 }
+  }
   const today = startOfDay(now)
   const days = period === 'today' ? 1 : Number(period)
   const from = today - (days - 1) * DAY
@@ -88,4 +93,20 @@ export function appStats(views, period, now = Date.now()) {
     lastView,
     quietDays: lastView ? Math.floor((startOfDay(now) - startOfDay(lastView)) / DAY) : null,
   }
+}
+
+// Pelawat unik setiap tarikh dalam satu bulan (month: 0-11). Untuk kalendar.
+export function monthDays(views, year, month) {
+  const n = new Date(year, month + 1, 0).getDate()
+  const counts = new Map()
+  for (const v of views) {
+    const d = new Date(v.ts)
+    if (d.getFullYear() !== year || d.getMonth() !== month) continue
+    const k = d.getDate()
+    const set = counts.get(k) || new Set()
+    set.add(v.visitor); counts.set(k, set)
+  }
+  const out = []
+  for (let i = 1; i <= n; i++) out.push({ day: new Date(year, month, i).getTime(), date: i, visitors: counts.get(i)?.size || 0 })
+  return out
 }

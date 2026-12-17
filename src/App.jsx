@@ -68,7 +68,7 @@ export default function App() {
 
       {tab === 'utama' && <Utama apps={apps} views={views} now={loadedAt} onOpen={openApp} onAdd={() => go('tetapan')} />}
       {tab === 'view' && (
-        <View apps={apps} stats={stats} period={period} setPeriod={setPeriod}
+        <View apps={apps} stats={stats} views={views} now={loadedAt} period={period} setPeriod={setPeriod}
           selected={selected} setSelected={setSelected} onRefresh={load} onAdd={() => go('tetapan')} />
       )}
       {tab === 'tetapan' && (

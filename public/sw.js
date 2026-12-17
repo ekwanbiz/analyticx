@@ -1,5 +1,5 @@
 // Service worker ringkas: simpan fail app supaya boleh dibuka walaupun internet lemah.
-const CACHE = 'analytic-x-v1'
+const CACHE = 'analytic-x-v2'
 self.addEventListener('install', (e) => { self.skipWaiting() })
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))))

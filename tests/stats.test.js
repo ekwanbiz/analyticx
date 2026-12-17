@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { appStats, percentChange, returningRate, countBy, periodRange, dailyVisitors } from '../src/stats.js'
+import { appStats, percentChange, returningRate, countBy, periodRange, dailyVisitors, monthDays } from '../src/stats.js'
 import { sampleViews, slugify, trackerSnippet } from '../src/db.js'
 
 const NOW = new Date('2026-12-17T14:00:00').getTime()
@@ -76,5 +76,25 @@ describe('stress', () => {
     const t = performance.now()
     appStats(many, '30', NOW)
     expect(performance.now() - t).toBeLessThan(1000)
+  })
+})
+
+describe('kalendar', () => {
+  it('period d:<ts> kira satu hari sahaja', () => {
+    const day = new Date(2026, 11, 10).getTime()
+    const now = new Date(2026, 11, 17, 12).getTime()
+    const v = (ts, visitor) => ({ ts, visitor, path: '/', source: 'Terus', device: 'Telefon' })
+    const views = [v(day + 1000, 'a'), v(day + 2000, 'a'), v(day + 3000, 'b'), v(day - 1000, 'c'), v(day + 86400000 + 5, 'd')]
+    const s = appStats(views, `d:${day}`, now)
+    expect(s.visitors).toBe(2)
+    expect(s.views).toBe(3)
+  })
+  it('monthDays beri setiap tarikh dengan pelawat unik', () => {
+    const v = (d, visitor) => ({ ts: new Date(2026, 11, d, 9).getTime(), visitor })
+    const days = monthDays([v(1, 'a'), v(1, 'a'), v(1, 'b'), v(31, 'c'), { ts: new Date(2026, 10, 30).getTime(), visitor: 'x' }], 2026, 11)
+    expect(days).toHaveLength(31)
+    expect(days[0].visitors).toBe(2)
+    expect(days[30].visitors).toBe(1)
+    expect(days[14].visitors).toBe(0)
   })
 })
